@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIK 2026 — Evaluación de Asesores Comerciales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =============================================
+       DESIGN TOKENS
+    ============================================= */
+    :root {
+      --bg:         #f5f4f0;
+      --surface:    #ffffff;
+      --surface-alt:#f0eeea;
+      --border:     #e4e1db;
+      --text-primary:   #1a1916;
+      --text-secondary: #6b6860;
+      --text-muted:     #a8a59f;
+      --accent:         #1b6b5a;
+      --accent-light:   #e5f2ef;
+      --accent-mid:     #2a8c76;
+      --accent-dark:    #124a3f;
+      --danger:         #c0392b;
+      --warn:           #d4850a;
+      --success:        #1b6b5a;
+      --progress-h:     4px;
+      --radius-sm:      8px;
+      --radius-md:      14px;
+      --radius-lg:      20px;
+      --shadow-sm:      0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md:      0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
+      --shadow-lg:      0 10px 40px rgba(0,0,0,.10), 0 4px 12px rgba(0,0,0,.06);
+      --transition:     0.22s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* =============================================
+       RESET & BASE
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+    body {
+      font-family: 'Outfit', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =============================================
+       GLOBAL PROGRESS BAR (top)
+    ============================================= */
+    #global-progress-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--progress-h);
+      background: var(--border);
+      z-index: 1000;
+    }
+    #global-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-mid));
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+      width: 0%;
+    }
+
+    /* =============================================
+       LAYOUT WRAPPER
+    ============================================= */
+    #app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+      min-height: 100vh;
+    }
+
+    /* =============================================
+       HEADER
+    ============================================= */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+    .header-logo {
+      width: 40px; height: 40px;
+      background: var(--accent);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .header-logo svg { width: 22px; height: 22px; fill: #fff; }
+    .header-brand {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .header-brand span {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* =============================================
+       SCREENS (visibility controller)
+    ============================================= */
+    .screen { display: none; animation: fadeSlideIn .35s ease both; }
+    .screen.active { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeSlideOut {
+      from { opacity: 1; transform: translateY(0); }
+      to   { opacity: 0; transform: translateY(-14px); }
+    }
+    .screen.exiting { animation: fadeSlideOut .22s ease both; }
+
+    /* =============================================
+       INTRO SCREEN
+    ============================================= */
+    .intro-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .intro-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+    .intro-subtitle {
+      font-size: 16px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 36px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .info-card .info-number {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .info-card .info-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .input-group {
+      margin-bottom: 24px;
+    }
+    .input-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      letter-spacing: .03em;
+    }
+    .input-field {
+      width: 100%;
+      padding: 14px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      color: var(--text-primary);
+      background: var(--surface);
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+    .input-field::placeholder { color: var(--text-muted); }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 16px 32px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+      box-shadow: 0 4px 14px rgba(27,107,90,.3);
+      text-decoration: none;
+      width: 100%;
+      justify-content: center;
+    }
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(27,107,90,.4);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 22px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .disclaimer {
+      margin-top: 20px;
+      padding: 14px 18px;
+      background: var(--accent-light);
+      border-radius: var(--radius-md);
+      border-left: 3px solid var(--accent);
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* =============================================
+       QUIZ SCREEN
+    ============================================= */
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .quiz-counter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .quiz-counter strong {
+      color: var(--accent);
+      font-size: 15px;
+    }
+    .progress-bar-wrap {
+      flex: 1;
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      margin: 0 16px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-mid));
+      border-radius: 99px;
+      transition: width .5s cubic-bezier(.4,0,.2,1);
+    }
+
+    .question-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 32px 32px 28px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 480px) {
+      .question-card { padding: 24px 20px; }
+    }
+    .question-number-badge {
+      display: inline-block;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 16px;
+    }
+    .question-text {
+      font-size: clamp(16px, 2.5vw, 18px);
+      font-weight: 500;
+      line-height: 1.6;
+      color: var(--text-primary);
+    }
+
+    /* Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      cursor: pointer;
+      text-align: left;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--text-primary);
+      line-height: 1.55;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .option-btn::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .option-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      transform: translateX(2px);
+      box-shadow: var(--shadow-sm);
+    }
+    .option-btn:hover::before { transform: scaleX(1); }
+    .option-btn:active { transform: translateX(0) scale(.99); }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all var(--transition);
+    }
+    .option-btn:hover .option-letter {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Selected state */
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      pointer-events: none;
+    }
+    .option-btn.selected::before { transform: scaleX(1); }
+    .option-btn.selected .option-letter {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Disabled state (after selection) */
+    .option-btn.disabled {
+      opacity: .45;
+      pointer-events: none;
+      cursor: default;
+    }
+
+    /* =============================================
+       RESULTS SCREEN
+    ============================================= */
+    .results-header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 40px 32px 36px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+    }
+    .results-badge {
+      width: 72px; height: 72px;
+      margin: 0 auto 20px;
+      background: var(--accent-light);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .results-badge svg { width: 36px; height: 36px; fill: var(--accent); }
+    .results-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(20px, 3.5vw, 28px);
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .results-score-label {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .results-score-value {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(40px, 8vw, 60px);
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .results-score-max {
+      font-size: 18px;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+    .results-level-chip {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 6px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+    .level-bajo  { background: #fde8e6; color: var(--danger); }
+    .level-medio { background: #fef3e0; color: var(--warn); }
+    .level-alto  { background: var(--accent-light); color: var(--accent); }
+
+    /* Dimension cards */
+    .dimension-section {
+      margin-bottom: 14px;
+    }
+    .dimension-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      padding-left: 4px;
+    }
+    .dim-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    .dim-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .dim-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .dim-chip {
+      flex-shrink: 0;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .dim-bar-track {
+      height: 6px;
+      background: var(--surface-alt);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .dim-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 1s cubic-bezier(.4,0,.2,1);
+    }
+    .dim-fill-bajo   { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+    .dim-fill-medio  { background: linear-gradient(90deg, #f39c12, #d4850a); }
+    .dim-fill-alto   { background: linear-gradient(90deg, var(--accent), var(--accent-mid)); }
+    .dim-score-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .dim-recommendation {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--border);
+    }
+
+    /* =============================================
+       RANKING SECTION
+    ============================================= */
+    .ranking-section {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .ranking-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ranking-header svg { width: 20px; height: 20px; fill: var(--accent); flex-shrink: 0; }
+    .ranking-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .ranking-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+    .ranking-list { padding: 8px 0; }
+    .ranking-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+      transition: background var(--transition);
+    }
+    .ranking-item:last-child { border-bottom: none; }
+    .ranking-item:hover { background: var(--surface-alt); }
+    .ranking-item.is-current { background: var(--accent-light); }
+    .rank-pos {
+      width: 28px;
+      flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .rank-pos.top-1 { color: #d4a017; }
+    .rank-pos.top-2 { color: #8b9da8; }
+    .rank-pos.top-3 { color: #c07654; }
+    .rank-pos-medal { font-size: 18px; }
+    .rank-name {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .rank-name .you-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 99px;
+      margin-left: 6px;
+    }
+    .rank-score-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .rank-date {
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .ranking-empty {
+      padding: 32px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .ranking-loading {
+      padding: 24px;
+      text-align: center;
+    }
+    .spinner {
+      width: 24px; height: 24px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* =============================================
+       SAVING OVERLAY
+    ============================================= */
+    #save-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(245,244,240,.85);
+      backdrop-filter: blur(6px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+    #save-overlay.visible {
+      display: flex;
+      animation: fadeSlideIn .25s ease;
+    }
+    #save-overlay .save-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* =============================================
+       MISC UTILITIES
+    ============================================= */
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 28px 0;
+    }
+    .results-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    .results-actions .btn-primary { flex: 1; min-width: 160px; }
+
+    /* Error message */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text-primary);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all .3s ease;
+      z-index: 3000;
+      white-space: nowrap;
+      box-shadow: var(--shadow-lg);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<!-- Top global progress bar -->
+<div id="global-progress-track">
+  <div id="global-progress-fill"></div>
+</div>
+
+<div id="app">
+  <!-- ==========================================
+       HEADER (always visible)
+  =========================================== -->
+  <header class="header">
+    <div class="header-logo">
+      <!-- Briefcase icon -->
+      <svg viewBox="0 0 24 24"><path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zm-10-2h4v2h-4V5zm10 14H4V9h16v10z"/></svg>
+    </div>
+    <div class="header-brand">
+      Misiones · <span>PIK 2026</span>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       SCREEN 1: INTRO
+  =========================================== -->
+  <section id="screen-intro" class="screen active">
+    <div class="intro-eyebrow">Evaluación de Competencias</div>
+    <h1 class="intro-title">Plan de Incorporación<br/>Kantutani 2026</h1>
+    <p class="intro-subtitle">
+      Responde con honestidad: no hay respuestas "correctas" evidentes.
+      La evaluación toma aproximadamente 10 minutos. NO ES POSIBLE REVISAR LAS PREGUNTAS YA RESPONDIDAS.
+    </p>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-number">20</div>
+        <div class="info-label">Preguntas</div>
+      </div>
+      <div class="info-card">
+        <div class="info-number">60</div>
+        <div class="info-label">Pts. máx.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-number">3</div>
+        <div class="info-label">Dimensiones</div>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label" for="participant-name">Nombre completo del participante</label>
+      <input
+        type="text"
+        id="participant-name"
+        class="input-field"
+        placeholder="Ej. María González Quispe"
+        autocomplete="off"
+        maxlength="80"
+      />
+    </div>
+
+    <button class="btn-primary" id="btn-start">
+      Iniciar evaluación
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+
+    <div class="disclaimer">
+      <strong>Confidencialidad:</strong> Tus respuestas se almacenan de forma segura y se usan
+      exclusivamente para el proceso de incorporación PIK 2026. El cuestionario no puede
+      reiniciarse una vez comenzado.
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SCREEN 2: QUIZ
+  =========================================== -->
+  <section id="screen-quiz" class="screen">
+    <div class="quiz-meta">
+      <div class="quiz-counter">
+        Pregunta <strong id="q-current">1</strong> de <strong>20</strong>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="q-progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <div class="question-number-badge" id="q-badge">Pregunta 1 / 20</div>
+      <p class="question-text" id="q-text"></p>
+    </div>
+
+    <div class="options-list" id="options-container"></div>
+  </section>
+
+  <!-- ==========================================
+       SCREEN 3: RESULTS
+  =========================================== -->
+  <section id="screen-results" class="screen">
+    <!-- Total score -->
+    <div class="results-header">
+      <div class="results-badge">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-14h2v6h-2zm0 8h2v2h-2z"/></svg>
+      </div>
+      <div class="results-name" id="result-name"></div>
+      <div class="results-score-label">Puntaje total obtenido</div>
+      <div>
+        <span class="results-score-value" id="result-total">—</span>
+        <span class="results-score-max">/ 60</span>
+      </div>
+      <div id="result-level-chip" class="results-level-chip"></div>
+    </div>
+
+    <!-- Dimensions breakdown -->
+    <div class="dimension-section">
+      <div class="dimension-section-title">Resultados por competencia</div>
+      <div id="dim-cards-container"></div>
+    </div>
+
+    <!-- Actions -->
+    <div class="results-actions">
+      <button class="btn-primary" id="btn-view-ranking-only">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Ver tabla de posiciones
+      </button>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- Ranking -->
+    <div class="ranking-section" id="ranking-section">
+      <div class="ranking-header">
+        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <span class="ranking-title">Tabla de posiciones</span>
+        <span class="ranking-subtitle" id="ranking-date"></span>
+      </div>
+      <div class="ranking-list" id="ranking-list">
+        <div class="ranking-loading"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Saving overlay -->
+<div id="save-overlay">
+  <div class="spinner" style="width:36px;height:36px;border-width:3px;"></div>
+  <div class="save-text">Guardando resultados…</div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIGURATION — Edita este bloque para conectar tu backend
+   ============================================================ */
+const CONFIG = {
+  // URL base del BIN en JSONBin.io — ranking de resultados
+  BIN_URL: 'https://api.jsonbin.io/v3/b/69d80b9636566621a8972907',
+  // BIN separado para almacenar los PDFs generados
+  // ⚠️ IMPORTANTE: Este BIN debe ser DIFERENTE al BIN_URL para no sobreescribir el ranking.
+  // Reemplaza con el ID real de tu segundo BIN en JSONBin.io
+  PDF_BIN_URL: 'https://api.jsonbin.io/v3/b/69d80cf736566621a897306c',
+  // API Key de JSONBin
+  API_KEY: '$2a$10$7yuYQWe6vKsdO6UEAdpx8.o3rgwarhNOpx6QTV4GqSiFFSoitXJ6u',
+  // Puntaje máximo total
+  MAX_TOTAL: 60,
+  // Máximos por dimensión
+  MAX_COMERCIAL:  21,  // 7 preguntas × 3 pts
+  MAX_resiliencia: 18, // 6 preguntas × 3 pts
+  MAX_etica:       21, // 7 preguntas × 3 pts
+};
+
+/* ============================================================
+   BANCO DE PREGUNTAS
+   dimension: 'comercial' | 'resiliencia' | 'etica'
+   scores: [3, 1, 1, 0, 0] — el orden de opciones es aleatorizado en runtime
+   ============================================================ */
+const QUESTIONS_RAW = [
+  // ---- COMPETENCIAS COMERCIALES (7) ----
+  {
+    id: 1,
+    dimension: 'comercial',
+    text: 'Un cliente potencial muestra interés genuino pero dice que necesita "pensarlo". ¿Cuál es la mejor acción a seguir?',
+    options: [
+      { text: 'Preguntar qué aspectos específicos necesita evaluar y acordar un seguimiento concreto con fecha definida.', score: 3 },
+      { text: 'Enviar información adicional por WhatsApp y esperar su respuesta sin presionar.', score: 1 },
+      { text: 'Proponer una reunión con su cónyuge o persona de confianza para resolver dudas juntos.', score: 1 },
+      { text: 'Insistir en cerrar ese mismo día explicando que la oferta tiene disponibilidad limitada.', score: 0 },
+      { text: 'Agradecer su interés y esperar a que el cliente tome la iniciativa de volver a contactarte.', score: 0 },
+    ]
+  },
+  {
+    id: 2,
+    dimension: 'resiliencia',
+    text: 'Acabas de recibir tu quinta negativa consecutiva del día. ¿Cuál es la reacción más constructiva?',
+    options: [
+      { text: 'Registrar las razones del rechazo, identificar patrones y hacer una pausa breve antes de la siguiente llamada.', score: 3 },
+      { text: 'Llamar a un compañero para desahogarte y retomar con energía renovada.', score: 1 },
+      { text: 'Repasar mentalmente cierres exitosos anteriores para mantener la motivación.', score: 1 },
+      { text: 'Reducir el ritmo de contactos por el resto del día para proteger tu estado emocional.', score: 0 },
+      { text: 'Aumentar la intensidad de contactos de inmediato para compensar el tiempo perdido.', score: 0 },
+    ]
+  },
+  {
+    id: 3,
+    dimension: 'comercial',
+    text: 'Durante una presentación, el cliente interrumpe con una objeción sobre el precio. ¿Qué haces primero?',
+    options: [
+      { text: 'Validar la preocupación del cliente, explorar qué valor considera más importante y relacionarlo con el precio.', score: 3 },
+      { text: 'Presentar las opciones de financiamiento disponibles para bajar la barrera de entrada.', score: 1 },
+      { text: 'Pedir al cliente que explique qué precio esperaba para ajustar la propuesta.', score: 1 },
+      { text: 'Terminar la presentación completa antes de tratar cualquier objeción.', score: 0 },
+      { text: 'Comparar el precio con el de la competencia para demostrar que es más competitivo.', score: 0 },
+    ]
+  },
+  {
+    id: 4,
+    dimension: 'etica',
+    text: 'Un cliente te pide que lo "ayudes" a llenar su solicitud omitiendo información sobre ingresos variables para facilitar la aprobación. ¿Qué haces?',
+    options: [
+      { text: 'Explicar con claridad los riesgos legales y contractuales para el cliente y negarte a omitir información.', score: 3 },
+      { text: 'Consultar con tu supervisor qué alternativas legales existen para documentar ingresos variables correctamente.', score: 1 },
+      { text: 'Buscar productos alternativos que se ajusten al perfil real del cliente sin necesidad de omitir datos.', score: 1 },
+      { text: 'Acceder si el cliente asume por escrito la responsabilidad de la declaración.', score: 0 },
+      { text: 'Acceder porque el cliente conoce mejor su situación financiera real que tú.', score: 0 },
+    ]
+  },
+  {
+    id: 5,
+    dimension: 'comercial',
+    text: 'Llevas tres semanas sin cerrar ninguna venta. ¿Cuál es tu primer paso para revertir la situación?',
+    options: [
+      { text: 'Analizar tu pipeline: identificar en qué etapa se pierden los prospectos y ajustar la estrategia con datos.', score: 3 },
+      { text: 'Incrementar significativamente el número de llamadas y contactos diarios.', score: 1 },
+      { text: 'Revisar tu script de ventas junto a tu líder para identificar áreas de mejora.', score: 1 },
+      { text: 'Cambiar de territorio o segmento de clientes para buscar oportunidades nuevas.', score: 0 },
+      { text: 'Esperar a que mejore el ciclo del mercado antes de hacer cambios drásticos.', score: 0 },
+    ]
+  },
+  {
+    id: 6,
+    dimension: 'resiliencia',
+    text: 'Un cliente que parecía muy interesado "desaparece": no responde mensajes ni llamadas desde hace dos semanas. ¿Qué haces?',
+    options: [
+      { text: 'Intentar un último contacto con un mensaje de cierre de ciclo, dejando la puerta abierta para el futuro.', score: 3 },
+      { text: 'Cambiar el canal de comunicación: si usabas WhatsApp, pasar a llamada directa o email.', score: 1 },
+      { text: 'Esperar una semana adicional y retomar con un nuevo argumento de valor diferente.', score: 1 },
+      { text: 'Persistir con contactos diarios hasta obtener alguna respuesta, aunque sea negativa.', score: 0 },
+      { text: 'Eliminarlo del pipeline y asumir definitivamente que no comprará.', score: 0 },
+    ]
+  },
+  {
+    id: 7,
+    dimension: 'etica',
+    text: 'Descubres que un colega está exagerando los beneficios del producto para cerrar ventas más rápido. ¿Qué haces?',
+    options: [
+      { text: 'Hablar directamente con el colega sobre el riesgo de esa práctica y, si continúa, reportarlo al líder del equipo.', score: 3 },
+      { text: 'Reportarlo directamente al supervisor sin hablar primero con el colega.', score: 1 },
+      { text: 'Conversar con el colega para determinar si es un malentendido o una práctica deliberada.', score: 1 },
+      { text: 'Ignorarlo porque cada quien es responsable de sus propios resultados y métodos.', score: 0 },
+      { text: 'Adoptar la misma técnica de forma temporal si ves que genera mejores resultados.', score: 0 },
+    ]
+  },
+  {
+    id: 8,
+    dimension: 'comercial',
+    text: 'Un prospecto te dice que ya tiene un asesor con quien trabaja hace varios años. ¿Cómo respondes?',
+    options: [
+      { text: 'Reconocer la relación existente y explorar si hay necesidades no cubiertas que podrías complementar.', score: 3 },
+      { text: 'Preguntar si estaría abierto a comparar opciones sin ningún compromiso de cambio.', score: 1 },
+      { text: 'Destacar de forma concreta y específica la ventaja diferencial del producto que ofreces.', score: 1 },
+      { text: 'Argumentar que su asesor actual podría no tener las mejores opciones del mercado.', score: 0 },
+      { text: 'Retirarte respetuosamente y no insistir, ya que el prospecto tiene lealtad establecida.', score: 0 },
+    ]
+  },
+  {
+    id: 9,
+    dimension: 'resiliencia',
+    text: 'Tu líder te da retroalimentación crítica sobre tu estilo de ventas frente al equipo completo. ¿Cómo reaccionas?',
+    options: [
+      { text: 'Escuchar con atención, agradecer el feedback y pedir ejemplos concretos para trabajarlos en privado después.', score: 3 },
+      { text: 'Tomar nota mentalmente y aplicar los cambios sugeridos sin comentar nada públicamente.', score: 1 },
+      { text: 'Solicitar una reunión posterior con tu líder para profundizar en la retroalimentación de forma privada.', score: 1 },
+      { text: 'Defender tu enfoque en el momento explicando los resultados que has logrado con él.', score: 0 },
+      { text: 'Minimizar el comentario internamente, asumiendo que el líder no conoce bien tu mercado específico.', score: 0 },
+    ]
+  },
+  {
+    id: 10,
+    dimension: 'etica',
+    text: 'Un cliente te presiona para que le confirmes una aprobación antes de que el proceso formal haya terminado. ¿Cómo respondes?',
+    options: [
+      { text: 'Explicar que no puedes anticipar resultados que dependen de un proceso formal y comprometerte a comunicar el resultado en cuanto esté disponible.', score: 3 },
+      { text: 'Decirle que "las perspectivas son buenas" sin comprometerte a ningún resultado concreto.', score: 1 },
+      { text: 'Explicar detalladamente el proceso y los tiempos reales para gestionar correctamente sus expectativas.', score: 1 },
+      { text: 'Darle una respuesta positiva informal para mantenerlo tranquilo y evitar que se vaya con la competencia.', score: 0 },
+      { text: 'Trasladar la pregunta a tu supervisor sin explicarle nada al cliente sobre el proceso.', score: 0 },
+    ]
+  },
+  {
+    id: 11,
+    dimension: 'comercial',
+    text: '¿Cuál de las siguientes describe mejor un proceso de prospección efectivo y sostenible?',
+    options: [
+      { text: 'Definir un perfil de cliente ideal, identificar fuentes de contacto y calificar prospectos antes de invertir tiempo en una presentación.', score: 3 },
+      { text: 'Contactar a la mayor cantidad posible de personas en el menor tiempo para ampliar el embudo.', score: 1 },
+      { text: 'Priorizar sistemáticamente los referidos de clientes actuales sobre cualquier contacto frío.', score: 1 },
+      { text: 'Esperar que el cliente ideal llegue a través de las publicaciones orgánicas en redes sociales.', score: 0 },
+      { text: 'Presentar el producto a todos sin filtrar, porque nunca se sabe con certeza quién comprará.', score: 0 },
+    ]
+  },
+  {
+    id: 12,
+    dimension: 'resiliencia',
+    text: 'Llevas meses trabajando un cliente corporativo y en la reunión final, otra empresa gana el contrato. ¿Cuál es tu siguiente paso?',
+    options: [
+      { text: 'Agradecer la oportunidad, preguntar qué factores inclinaron la decisión y mantener activa la relación para futuras oportunidades.', score: 3 },
+      { text: 'Solicitar retroalimentación formal por escrito para mejorar tus propuestas futuras.', score: 1 },
+      { text: 'Analizar internamente qué parte del proceso comercial pudo haberse manejado de forma diferente.', score: 1 },
+      { text: 'Enviar una contraoferta de último momento con condiciones mejoradas para revertir la decisión.', score: 0 },
+      { text: 'Cortar el contacto con ese cliente ya que no representa una oportunidad viable en el corto plazo.', score: 0 },
+    ]
+  },
+  {
+    id: 13,
+    dimension: 'etica',
+    text: 'Tienes información confidencial de un cliente anterior que podría ayudarte a cerrar un nuevo negocio con un tercero. ¿Qué haces?',
+    options: [
+      { text: 'No utilizar esa información bajo ninguna circunstancia, ya que viola el deber de confidencialidad con el cliente anterior.', score: 3 },
+      { text: 'Consultar con el área legal o de compliance antes de tomar cualquier acción sobre esa información.', score: 1 },
+      { text: 'Contactar al cliente anterior para pedirle su autorización explícita antes de usarla.', score: 1 },
+      { text: 'Usarla de forma indirecta para orientar tu estrategia, sin mencionar el nombre del cliente.', score: 0 },
+      { text: 'Compartirla únicamente con tu supervisor para que él decida si es pertinente utilizarla.', score: 0 },
+    ]
+  },
+  {
+    id: 14,
+    dimension: 'comercial',
+    text: 'Estás en el cierre de una venta compleja y el cliente pide un descuento adicional que no tienes autorizado. ¿Qué haces?',
+    options: [
+      { text: 'Explicar con claridad tus límites de autorización, ofrecer lo que sí puedes otorgar y escalar si existe una posibilidad real de negocio.', score: 3 },
+      { text: 'Consultar con tu supervisor antes de dar cualquier respuesta al cliente sobre el descuento.', score: 1 },
+      { text: 'Ofrecer un beneficio alternativo de valor similar, como un servicio adicional o garantía extendida.', score: 1 },
+      { text: 'Prometer el descuento al cliente y luego gestionar internamente la aprobación para cumplirlo.', score: 0 },
+      { text: 'Decirle directamente que es imposible y arriesgarte a perder la venta sin explorar alternativas.', score: 0 },
+    ]
+  },
+  {
+    id: 15,
+    dimension: 'resiliencia',
+    text: 'Tu meta mensual está al 60% de cumplimiento con solo una semana restante. ¿Cómo gestionas la situación?',
+    options: [
+      { text: 'Priorizar los prospectos más avanzados del pipeline y diseñar una estrategia de cierre acelerado con apoyo activo de tu líder.', score: 3 },
+      { text: 'Intensificar los contactos con todos los prospectos activos sin excepción.', score: 1 },
+      { text: 'Comunicar proactivamente la situación a tu líder y solicitar orientación específica sobre cómo priorizar.', score: 1 },
+      { text: 'Aceptar que la meta del mes está perdida y enfocar toda la energía en el siguiente período.', score: 0 },
+      { text: 'Ofrecer condiciones especiales no autorizadas para acelerar cierres en los últimos días.', score: 0 },
+    ]
+  },
+  {
+    id: 16,
+    dimension: 'etica',
+    text: 'Al revisar tu cartera, notas que un cliente satisfecho está pagando por un servicio que ya no necesita y que él no se ha dado cuenta. ¿Qué haces?',
+    options: [
+      { text: 'Contactar al cliente proactivamente para notificarle y ajustar su contrato, aunque esto reduzca tu comisión.', score: 3 },
+      { text: 'Esperar a que el cliente lo note en la próxima revisión de cuenta para no generar alarma innecesaria.', score: 1 },
+      { text: 'Notificarle durante el próximo contacto de seguimiento que ya tenías programado.', score: 1 },
+      { text: 'No hacer nada porque el cliente firmó el contrato consciente de sus condiciones originales.', score: 0 },
+      { text: 'Aprovechar la reunión para ofrecerle un producto de mayor valor en lugar de ajustar el actual.', score: 0 },
+    ]
+  },
+  {
+    id: 17,
+    dimension: 'comercial',
+    text: 'Un cliente satisfecho lleva 6 meses con el producto pero no te ha dado referidos. ¿Qué haces?',
+    options: [
+      { text: 'Solicitar activamente referidos con un pedido específico: "¿Conoces a alguien con perfil similar que pudiera beneficiarse?"', score: 3 },
+      { text: 'Esperar el momento adecuado, como una renovación o una conversación de upsell, para solicitarlos.', score: 1 },
+      { text: 'Enviar un mensaje agradeciendo su confianza y mencionando el programa de referidos de la empresa.', score: 1 },
+      { text: 'No pedirlos para no incomodar ni comprometer la relación que ya tienes con el cliente.', score: 0 },
+      { text: 'Publicar casos de éxito en redes sociales para que el cliente los comparta de forma orgánica.', score: 0 },
+    ]
+  },
+  {
+    id: 18,
+    dimension: 'resiliencia',
+    text: 'Un colega con menos experiencia cierra más ventas que tú este mes. ¿Cuál es tu reacción más productiva?',
+    options: [
+      { text: 'Conversar con el colega para entender qué técnicas está usando y adaptar lo que sea aplicable a tu propio estilo.', score: 3 },
+      { text: 'Analizar tus propias métricas para identificar con precisión en qué etapas estás perdiendo oportunidades.', score: 1 },
+      { text: 'Hablar con tu líder para obtener orientación específica y un plan de mejora sobre tu desempeño.', score: 1 },
+      { text: 'Asumir que sus resultados se deben a un territorio más favorable o clientes más receptivos.', score: 0 },
+      { text: 'Ignorar la comparación y mantener exactamente tu enfoque actual sin realizar cambios.', score: 0 },
+    ]
+  },
+  {
+    id: 19,
+    dimension: 'etica',
+    text: 'Un cliente satisfecho te ofrece espontáneamente una gratificación personal ("propina") por haberle conseguido buenas condiciones. ¿Cómo reaccionas?',
+    options: [
+      { text: 'Declinar cortésmente explicando que tu función es ofrecer las mejores condiciones disponibles a todos los clientes y que no es posible aceptar gratificaciones personales.', score: 3 },
+      { text: 'Agradecer el gesto con calidez pero explicar claramente que la política de la empresa no lo permite.', score: 1 },
+      { text: 'Derivar la situación a tu supervisor para que maneje la conversación de forma apropiada.', score: 1 },
+      { text: 'Aceptar si fue un gesto completamente espontáneo del cliente y no fue solicitado por ti en ningún momento.', score: 0 },
+      { text: 'Aceptar si la gratificación no es en dinero sino en especie (productos, servicios, experiencias).', score: 0 },
+    ]
+  },
+  {
+    id: 20,
+    dimension: 'etica',
+    text: 'Durante una visita comercial, el cliente menciona información negativa sobre un competidor que no puedes verificar. ¿Qué haces con esa información?',
+    options: [
+      { text: 'No utilizarla en tu argumentación comercial; continuar el proceso enfocado exclusivamente en el valor propio de tu propuesta.', score: 3 },
+      { text: 'Mencionar que has escuchado algo similar en el mercado, pero sin confirmar ni ampliar la información.', score: 1 },
+      { text: 'Registrarla internamente para compartirla con tu equipo como inteligencia de mercado no confirmada.', score: 1 },
+      { text: 'Utilizarla como argumento para reforzar las ventajas comparativas de tu producto frente al competidor.', score: 0 },
+      { text: 'Investigarla en internet y compartirla con el cliente si encuentras evidencia que la confirme.', score: 0 },
+    ]
+  },
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  participantName: '',
+  currentIndex: 0,
+  answers: [],        // { questionId, dimension, score }
+  questions: [],      // shuffled options version
+  totalScore: 0,
+  dimScores: { comercial: 0, resiliencia: 0, etica: 0 },
+  isTransitioning: false,
+};
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showToast(msg, duration = 3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+function updateGlobalProgress(current, total) {
+  const pct = Math.round((current / total) * 100);
+  document.getElementById('global-progress-fill').style.width = pct + '%';
+}
+
+function transitionTo(fromId, toId) {
+  return new Promise(resolve => {
+    const from = document.getElementById(fromId);
+    const to   = document.getElementById(toId);
+    from.classList.add('exiting');
+    setTimeout(() => {
+      from.classList.remove('active', 'exiting');
+      to.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      resolve();
+    }, 220);
+  });
+}
+
+/* ============================================================
+   PREPARE QUESTIONS (shuffle options per question)
+   ============================================================ */
+function prepareQuestions() {
+  state.questions = QUESTIONS_RAW.map(q => ({
+    ...q,
+    options: shuffle(q.options),
+  }));
+}
+
+/* ============================================================
+   RENDER QUESTION
+   ============================================================ */
+function renderQuestion(index) {
+  const q = state.questions[index];
+  const total = state.questions.length;
+  const pct = Math.round((index / total) * 100);
+
+  // Update meta
+  document.getElementById('q-current').textContent = index + 1;
+  document.getElementById('q-badge').textContent = `Pregunta ${index + 1} / ${total}`;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('q-progress-fill').style.width = pct + '%';
+  updateGlobalProgress(index, total);
+
+  // Render options
+  const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.setAttribute('data-score', opt.score);
+    btn.setAttribute('data-index', i);
+    btn.innerHTML = `
+      <span class="option-letter">${LETTERS[i]}</span>
+      <span>${opt.text}</span>
+    `;
+    btn.addEventListener('click', () => handleOptionSelect(btn, index, opt.score, q));
+    container.appendChild(btn);
+  });
+}
+
+/* ============================================================
+   HANDLE OPTION SELECTION
+   ============================================================ */
+function handleOptionSelect(btn, questionIndex, score, question) {
+  if (state.isTransitioning) return;
+  state.isTransitioning = true;
+
+  // Visual feedback: mark selected, disable others
+  const allBtns = document.querySelectorAll('.option-btn');
+  btn.classList.add('selected');
+  allBtns.forEach(b => {
+    if (b !== btn) b.classList.add('disabled');
+  });
+
+  // Record answer
+  state.answers.push({
+    questionId: question.id,
+    dimension: question.dimension,
+    score,
+  });
+
+  // Auto-advance after short delay
+  setTimeout(() => {
+    const nextIndex = questionIndex + 1;
+    if (nextIndex < state.questions.length) {
+      // Animate out current question card
+      const card = document.querySelector('.question-card');
+      const optList = document.getElementById('options-container');
+      card.style.transition = 'opacity .2s ease, transform .2s ease';
+      optList.style.transition = 'opacity .2s ease';
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(-10px)';
+      optList.style.opacity = '0';
+
+      setTimeout(() => {
+        card.style.transition = '';
+        optList.style.transition = '';
+        card.style.opacity = '1';
+        card.style.transform = '';
+        optList.style.opacity = '1';
+        renderQuestion(nextIndex);
+        state.currentIndex = nextIndex;
+        state.isTransitioning = false;
+      }, 220);
+    } else {
+      // Quiz complete
+      state.isTransitioning = false;
+      finishQuiz();
+    }
+  }, 420);
+}
+
+/* ============================================================
+   FINISH QUIZ — COMPUTE RESULTS
+   ============================================================ */
+function finishQuiz() {
+  // Aggregate scores
+  state.dimScores = { comercial: 0, resiliencia: 0, etica: 0 };
+  state.totalScore = 0;
+  state.answers.forEach(a => {
+    state.dimScores[a.dimension] += a.score;
+    state.totalScore += a.score;
+  });
+
+  updateGlobalProgress(state.questions.length, state.questions.length);
+
+  // Transition to results
+  transitionTo('screen-quiz', 'screen-results').then(() => {
+    renderResults();
+    saveResults();
+  });
+}
+
+/* ============================================================
+   RESULTS RENDERING
+   ============================================================ */
+const DIMENSIONS_META = {
+  comercial: {
+    label: 'Competencias Comerciales',
+    max: CONFIG.MAX_COMERCIAL,
+    levels: {
+      bajo:  { min: 0,  max: 8,  msg: 'Es fundamental reforzar las habilidades de gestión del ciclo de ventas: prospección, manejo de objeciones y técnicas de cierre. Se recomienda acompañamiento en campo y revisión del proceso comercial con tu líder.' },
+      medio: { min: 9,  max: 15, msg: 'Demuestras bases sólidas en el proceso comercial, con oportunidades de mejora en la estrategia de cierre y manejo de objeciones complejas. Profundizar en técnicas consultivas potenciará tus resultados.' },
+      alto:  { min: 16, max: 21, msg: 'Posees competencias comerciales bien desarrolladas. Tu enfoque consultivo y capacidad de manejar situaciones complejas te posicionan como un asesor de alto desempeño. Continúa desarrollando habilidades avanzadas de negociación.' },
+    }
+  },
+  resiliencia: {
+    label: 'Resiliencia y Manejo del Rechazo',
+    max: CONFIG.MAX_resiliencia,
+    levels: {
+      bajo:  { min: 0,  max: 6,  msg: 'Desarrollar estrategias de gestión emocional es clave para la sostenibilidad en ventas. Se sugiere trabajar técnicas de regulación emocional, establecer rutinas de autocuidado y mentorías con asesores experimentados.' },
+      medio: { min: 7,  max: 11, msg: 'Tienes una base de resiliencia que te permite mantener el ritmo en condiciones normales. Fortalecer la capacidad de aprendizaje ante el fracaso y la gestión proactiva de la frustración te dará mayor estabilidad.' },
+      alto:  { min: 12, max: 18, msg: 'Demuestras una notable capacidad para gestionar el rechazo y mantener la motivación en contextos adversos. Esta fortaleza es una ventaja competitiva real en el largo plazo. Comparte tus estrategias con el equipo.' },
+    }
+  },
+  etica: {
+    label: 'Ética Comercial',
+    max: CONFIG.MAX_etica,
+    levels: {
+      bajo:  { min: 0,  max: 8,  msg: 'Es prioritario revisar y consolidar los principios de actuación ética en el proceso comercial. Se recomienda capacitación en compliance, manejo de conflictos de interés y protocolo de comunicación con clientes.' },
+      medio: { min: 9,  max: 15, msg: 'Reconoces los principios éticos en la mayoría de situaciones. Hay áreas de grilla ética que requieren mayor claridad, especialmente en dilemas de presión comercial. Profundizar en protocolos de compliance fortalecerá tu criterio.' },
+      alto:  { min: 16, max: 21, msg: 'Demuestras un sólido criterio ético en situaciones de presión comercial y dilemas complejos. Tu integridad es un activo que genera confianza a largo plazo con clientes y la organización. Mantén y transmite este estándar.' },
+    }
+  },
+};
+
+function getLevel(score, meta) {
+  for (const [key, lvl] of Object.entries(meta.levels)) {
+    if (score >= lvl.min && score <= lvl.max) return { key, ...lvl };
+  }
+  return meta.levels.alto;
+}
+
+function getLevelClass(key) {
+  return `level-${key}`;
+}
+
+function renderResults() {
+  // Name + total
+  document.getElementById('result-name').textContent =
+    `Resultados de ${state.participantName}`;
+  document.getElementById('result-total').textContent = state.totalScore;
+
+  // Overall level chip
+  const overallPct = state.totalScore / CONFIG.MAX_TOTAL;
+  let overallKey = overallPct < 0.45 ? 'bajo' : overallPct < 0.75 ? 'medio' : 'alto';
+  const overallLabels = { bajo: 'Nivel Bajo', medio: 'Nivel Medio', alto: 'Nivel Alto' };
+  const chip = document.getElementById('result-level-chip');
+  chip.textContent = overallLabels[overallKey];
+  chip.className = `results-level-chip ${getLevelClass(overallKey)}`;
+
+  // Update results badge icon to checkmark
+  document.querySelector('.results-badge').innerHTML = `
+    <svg viewBox="0 0 24 24" style="width:36px;height:36px;fill:var(--accent)">
+      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.41 14.83L5.17 11.41l1.41-1.41 4.01 4.01 8.5-8.5 1.41 1.41-9.91 9.91z"/>
+    </svg>`;
+
+  // Dimension cards
+  const container = document.getElementById('dim-cards-container');
+  container.innerHTML = '';
+
+  const dimOrder = ['comercial', 'resiliencia', 'etica'];
+  dimOrder.forEach(dimKey => {
+    const meta  = DIMENSIONS_META[dimKey];
+    const score = state.dimScores[dimKey];
+    const level = getLevel(score, meta);
+    const pct   = Math.round((score / meta.max) * 100);
+    const levelLabels = { bajo: 'Nivel Bajo', medio: 'Nivel Medio', alto: 'Nivel Alto' };
+
+    const card = document.createElement('div');
+    card.className = 'dim-card';
+    card.innerHTML = `
+      <div class="dim-card-header">
+        <div class="dim-name">${meta.label}</div>
+        <div class="dim-chip ${getLevelClass(level.key)}">${levelLabels[level.key]}</div>
+      </div>
+      <div class="dim-score-text">
+        <span style="font-weight:600;color:var(--text-primary)">${score} / ${meta.max} pts</span>
+        <span>${pct}%</span>
+      </div>
+      <div class="dim-bar-track">
+        <div class="dim-bar-fill dim-fill-${level.key}" style="width:0%" data-target="${pct}%"></div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  // Animate bars after DOM paint
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.dim-bar-fill[data-target]').forEach(bar => {
+        bar.style.width = bar.dataset.target;
+      });
+    });
+  });
+
+  // Set ranking date
+  document.getElementById('ranking-date').textContent =
+    new Date().toLocaleDateString('es-BO', { year:'numeric', month:'long', day:'numeric' });
+}
+
+/* ============================================================
+   BACKEND — JSONBin Integration
+   ============================================================ */
+async function fetchRanking() {
+  // If no real endpoint configured, use local demo mode
+  if (CONFIG.BIN_URL.includes('TU_BIN_ID')) {
+    return getLocalRanking();
+  }
+  try {
+    const res = await fetch(CONFIG.BIN_URL + '/latest', {
+      headers: { 'X-Master-Key': CONFIG.API_KEY }
+    });
+    if (!res.ok) throw new Error('Fetch failed');
+    const data = await res.json();
+    return data.record?.ranking || [];
+  } catch (e) {
+    console.warn('Ranking fetch error:', e);
+    return getLocalRanking();
+  }
+}
+
+async function saveResults() {
+  const overlay = document.getElementById('save-overlay');
+  overlay.classList.add('visible');
+
+  // Generate PDF for database storage
+  let pdfBase64 = null;
+  try {
+    const doc = generatePDF();
+    pdfBase64 = doc.output('datauristring');
+  } catch(e) {
+    console.warn('PDF generation error:', e);
+  }
+
+  const newEntry = {
+    name:      state.participantName,
+    total:     state.totalScore,
+    comercial: state.dimScores.comercial,
+    resiliencia: state.dimScores.resiliencia,
+    etica:     state.dimScores.etica,
+    date:      new Date().toISOString(),
+    answers:   state.answers.map(a => ({ qId: a.questionId, dim: a.dimension, pts: a.score })),
+  };
+
+  // Store locally as well
+  saveLocalEntry(newEntry);
+
+  if (!CONFIG.BIN_URL.includes('TU_BIN_ID')) {
+    try {
+      // Get current ranking
+      const existing = await fetchRanking();
+      const updated  = [...existing, newEntry]
+        .sort((a, b) => b.total - a.total);
+
+      // PUT updated ranking
+      await fetch(CONFIG.BIN_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type':  'application/json',
+          'X-Master-Key':  CONFIG.API_KEY,
+        },
+        body: JSON.stringify({ ranking: updated }),
+      });
+    } catch (e) {
+      console.warn('Save error (ranking):', e);
+      showToast('Resultados guardados localmente');
+    }
+
+    // Save PDF to separate bin
+    if (pdfBase64 && !CONFIG.PDF_BIN_URL.includes('TU_PDF_BIN_ID')) {
+      try {
+        const pdfRes = await fetch(CONFIG.PDF_BIN_URL + '/latest', {
+          headers: { 'X-Master-Key': CONFIG.API_KEY }
+        });
+        let pdfRecords = [];
+        if (pdfRes.ok) {
+          const pdfData = await pdfRes.json();
+          pdfRecords = pdfData.record?.pdfs || [];
+        }
+
+        pdfRecords.push({
+          name:    state.participantName,
+          date:    new Date().toISOString(),
+          total:   state.totalScore,
+          scores:  { ...state.dimScores },
+          answers: newEntry.answers,
+          pdf:     pdfBase64,
+        });
+
+        await fetch(CONFIG.PDF_BIN_URL, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': CONFIG.API_KEY,
+          },
+          body: JSON.stringify({ pdfs: pdfRecords }),
+        });
+      } catch (e) {
+        console.warn('Save error (PDF):', e);
+      }
+    }
+  }
+
+  overlay.classList.remove('visible');
+  loadAndRenderRanking();
+}
+
+/* ---- Local storage fallback ---- */
+function getLocalRanking() {
+  try {
+    return JSON.parse(localStorage.getItem('pik2026_ranking') || '[]');
+  } catch { return []; }
+}
+
+function saveLocalEntry(entry) {
+  try {
+    const arr = getLocalRanking();
+    arr.push(entry);
+    arr.sort((a, b) => b.total - a.total);
+    localStorage.setItem('pik2026_ranking', JSON.stringify(arr));
+  } catch(e) { console.warn(e); }
+}
+
+async function loadAndRenderRanking() {
+  const listEl = document.getElementById('ranking-list');
+  listEl.innerHTML = '<div class="ranking-loading"><div class="spinner"></div></div>';
+
+  const ranking = await fetchRanking();
+
+  if (!ranking.length) {
+    listEl.innerHTML = '<div class="ranking-empty">Aún no hay resultados registrados.</div>';
+    return;
+  }
+
+  listEl.innerHTML = '';
+  const medals = ['🥇', '🥈', '🥉'];
+  ranking.slice(0, 20).forEach((entry, i) => {
+    const isCurrent = entry.name === state.participantName &&
+                      entry.total === state.totalScore;
+    const pos = i + 1;
+    const item = document.createElement('div');
+    item.className = `ranking-item${isCurrent ? ' is-current' : ''}`;
+
+    const posEl = pos <= 3
+      ? `<div class="rank-pos top-${pos}"><span class="rank-pos-medal">${medals[i]}</span></div>`
+      : `<div class="rank-pos">${pos}</div>`;
+
+    const dateStr = entry.date
+      ? new Date(entry.date).toLocaleDateString('es-BO', { day:'2-digit', month:'2-digit' })
+      : '—';
+
+    item.innerHTML = `
+      ${posEl}
+      <div class="rank-name">
+        ${entry.name}${isCurrent ? '<span class="you-badge">Tú</span>' : ''}
+      </div>
+      <div class="rank-score-val">${entry.total} pts</div>
+      <div class="rank-date">${dateStr}</div>
+    `;
+    listEl.appendChild(item);
+  });
+}
+
+/* ============================================================
+   PDF GENERATION — jsPDF
+   ============================================================ */
+function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('p', 'mm', 'letter');
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const margin = 20;
+  const contentW = W - margin * 2;
+  let y = 0;
+
+  // Colors
+  const green = [27, 94, 49];       // #1B5E31 dark forest green
+  const gold  = [249, 168, 37];     // #F9A825
+  const dark  = [26, 25, 22];
+  const gray  = [107, 104, 96];
+  const lightBg = [245, 244, 240];
+  const white = [255, 255, 255];
+
+  // ---- HEADER BAR ----
+  doc.setFillColor(...green);
+  doc.rect(0, 0, W, 38, 'F');
+
+  doc.setFillColor(...gold);
+  doc.rect(0, 38, W, 2, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(...white);
+  doc.text('MISIONES', margin, 18);
+
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Plan de Incorporación Kantutani 2026 — Evaluación de competencias', margin, 28);
+
+  // ---- DATE ----
+  y = 50;
+  doc.setFontSize(9);
+  doc.setTextColor(...gray);
+  const dateStr = new Date().toLocaleDateString('es-BO', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  doc.text('Fecha de evaluación: ' + dateStr, margin, y);
+
+  // ---- PARTICIPANT NAME ----
+  y += 12;
+  doc.setFontSize(16);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...dark);
+  doc.text(state.participantName, margin, y);
+
+  // ---- TOTAL SCORE BOX ----
+  y += 10;
+  doc.setFillColor(...lightBg);
+  doc.roundedRect(margin, y, contentW, 30, 3, 3, 'F');
+  doc.setDrawColor(200, 198, 192);
+  doc.roundedRect(margin, y, contentW, 30, 3, 3, 'S');
+
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(...gray);
+  doc.text('PUNTAJE TOTAL OBTENIDO', margin + 8, y + 10);
+
+  doc.setFontSize(28);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...green);
+  doc.text(state.totalScore + '', margin + 8, y + 24);
+
+  doc.setFontSize(12);
+  doc.setTextColor(...gray);
+  doc.text('/ ' + CONFIG.MAX_TOTAL + ' pts', margin + 8 + doc.getTextWidth(state.totalScore + '') + 3, y + 24);
+
+  // Overall level
+  const overallPct = state.totalScore / CONFIG.MAX_TOTAL;
+  const overallKey = overallPct < 0.45 ? 'bajo' : overallPct < 0.75 ? 'medio' : 'alto';
+  const levelLabels = { bajo: 'NIVEL BAJO', medio: 'NIVEL MEDIO', alto: 'NIVEL ALTO' };
+  const levelColors = {
+    bajo:  [192, 57, 43],
+    medio: [212, 133, 10],
+    alto:  [27, 107, 90],
+  };
+
+  const levelText = levelLabels[overallKey];
+  const lvlTxtW = doc.getTextWidth(levelText);
+  doc.setFillColor(...levelColors[overallKey]);
+  doc.roundedRect(W - margin - lvlTxtW - 18, y + 8, lvlTxtW + 14, 14, 3, 3, 'F');
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...white);
+  doc.text(levelText, W - margin - lvlTxtW - 11, y + 18);
+
+  // ---- DIMENSION CARDS ----
+  y += 42;
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...gray);
+  doc.text('RESULTADOS POR COMPETENCIA', margin, y);
+  y += 8;
+
+  const dimOrder = ['comercial', 'resiliencia', 'etica'];
+  dimOrder.forEach(dimKey => {
+    const meta  = DIMENSIONS_META[dimKey];
+    const score = state.dimScores[dimKey];
+    const level = getLevel(score, meta);
+    const pct   = Math.round((score / meta.max) * 100);
+
+    // Card background
+    doc.setFillColor(...white);
+    doc.setDrawColor(228, 225, 219);
+    doc.roundedRect(margin, y, contentW, 46, 3, 3, 'FD');
+
+    // Dimension name
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...dark);
+    doc.text(meta.label, margin + 6, y + 10);
+
+    // Level chip
+    const chipText = levelLabels[level.key];
+    const chipW = doc.getTextWidth(chipText);
+    doc.setFillColor(...levelColors[level.key]);
+    doc.roundedRect(W - margin - chipW - 16, y + 3, chipW + 12, 11, 2, 2, 'F');
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...white);
+    doc.text(chipText, W - margin - chipW - 10, y + 10);
+
+    // Score text
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...green);
+    doc.text(score + ' / ' + meta.max + ' pts (' + pct + '%)', margin + 6, y + 20);
+
+    // Progress bar
+    const barX = margin + 6;
+    const barW = contentW - 12;
+    const barY = y + 24;
+    doc.setFillColor(...lightBg);
+    doc.roundedRect(barX, barY, barW, 4, 2, 2, 'F');
+    const fillW = (pct / 100) * barW;
+    if (fillW > 0) {
+      doc.setFillColor(...levelColors[level.key]);
+      doc.roundedRect(barX, barY, Math.max(fillW, 4), 4, 2, 2, 'F');
+    }
+
+    // Recommendation text (wrapped)
+    doc.setFontSize(8.5);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...gray);
+    const lines = doc.splitTextToSize(level.msg, contentW - 14);
+    doc.text(lines, margin + 6, y + 34);
+
+    // Adjust card height if recommendation is long
+    const extraLines = Math.max(0, lines.length - 2);
+    const cardH = 46 + extraLines * 4;
+    if (extraLines > 0) {
+      // Redraw card with correct height
+      doc.setFillColor(...white);
+      doc.setDrawColor(228, 225, 219);
+      doc.roundedRect(margin, y, contentW, cardH, 3, 3, 'FD');
+
+      // Re-draw all content inside card
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...dark);
+      doc.text(meta.label, margin + 6, y + 10);
+
+      doc.setFillColor(...levelColors[level.key]);
+      doc.roundedRect(W - margin - chipW - 16, y + 3, chipW + 12, 11, 2, 2, 'F');
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...white);
+      doc.text(chipText, W - margin - chipW - 10, y + 10);
+
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...green);
+      doc.text(score + ' / ' + meta.max + ' pts (' + pct + '%)', margin + 6, y + 20);
+
+      doc.setFillColor(...lightBg);
+      doc.roundedRect(barX, barY, barW, 4, 2, 2, 'F');
+      if (fillW > 0) {
+        doc.setFillColor(...levelColors[level.key]);
+        doc.roundedRect(barX, barY, Math.max(fillW, 4), 4, 2, 2, 'F');
+      }
+
+      doc.setFontSize(8.5);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...gray);
+      doc.text(lines, margin + 6, y + 34);
+    }
+
+    y += cardH + 6;
+  });
+
+  // ---- DETAIL: ANSWERS TABLE ----
+  if (y > H - 80) {
+    doc.addPage();
+    y = 20;
+  }
+  y += 6;
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...gray);
+  doc.text('DETALLE DE RESPUESTAS', margin, y);
+  y += 6;
+
+  // Table header
+  doc.setFillColor(...green);
+  doc.rect(margin, y, contentW, 8, 'F');
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...white);
+  doc.text('#', margin + 3, y + 6);
+  doc.text('Dimensión', margin + 12, y + 6);
+  doc.text('Puntaje', W - margin - 18, y + 6);
+  y += 8;
+
+  const dimLabelsShort = {
+    comercial: 'Comercial',
+    resiliencia: 'Resiliencia',
+    etica: 'Ética',
+  };
+
+  state.answers.forEach((a, i) => {
+    if (y > H - 30) {
+      doc.addPage();
+      y = 20;
+      // Re-draw table header
+      doc.setFillColor(...green);
+      doc.rect(margin, y, contentW, 8, 'F');
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...white);
+      doc.text('#', margin + 3, y + 6);
+      doc.text('Dimensión', margin + 12, y + 6);
+      doc.text('Puntaje', W - margin - 18, y + 6);
+      y += 8;
+    }
+
+    const bg = i % 2 === 0 ? white : lightBg;
+    doc.setFillColor(...bg);
+    doc.rect(margin, y, contentW, 7, 'F');
+
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...dark);
+    doc.text((i + 1) + '', margin + 3, y + 5);
+    doc.text(dimLabelsShort[a.dimension], margin + 12, y + 5);
+
+    const scoreColor = a.score === 3 ? green : a.score >= 1 ? [212, 133, 10] : [192, 57, 43];
+    doc.setTextColor(...scoreColor);
+    doc.setFont('helvetica', 'bold');
+    doc.text(a.score + ' / 3', W - margin - 18, y + 5);
+
+    y += 7;
+  });
+
+  // ---- FOOTER ----
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setDrawColor(...gold);
+    doc.setLineWidth(0.8);
+    doc.line(margin, H - 14, W - margin, H - 14);
+
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...gray);
+    doc.text('Autor: Luis Trino Lopera | Responsable de capacitación', margin, H - 9);
+    doc.text('PIK 2026 — Misiones · Pág. ' + p + '/' + totalPages, W - margin, H - 9, { align: 'right' });
+  }
+
+  return doc;
+}
+
+/* Generate PDF, trigger download and return base64 for DB */
+function generateAndDownloadPDF() {
+  const doc = generatePDF();
+  const fileName = 'PIK2026_' + state.participantName.replace(/\s+/g, '_') + '_' + new Date().toISOString().slice(0,10) + '.pdf';
+
+  // Download
+  doc.save(fileName);
+
+  // Return base64 for database storage
+  return doc.output('datauristring');
+}
+
+/* ============================================================
+   EVENT LISTENERS
+   ============================================================ */
+document.getElementById('btn-start').addEventListener('click', () => {
+  const nameInput = document.getElementById('participant-name');
+  const name = nameInput.value.trim();
+  if (!name) {
+    nameInput.focus();
+    nameInput.style.borderColor = 'var(--danger)';
+    nameInput.addEventListener('input', () => {
+      nameInput.style.borderColor = '';
+    }, { once: true });
+    showToast('Por favor ingresa tu nombre completo');
+    return;
+  }
+  state.participantName = name;
+  prepareQuestions();
+  transitionTo('screen-intro', 'screen-quiz').then(() => {
+    renderQuestion(0);
+  });
+});
+
+document.getElementById('participant-name').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('btn-start').click();
+});
+
+document.getElementById('btn-view-ranking-only').addEventListener('click', () => {
+  document.getElementById('ranking-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+updateGlobalProgress(0, QUESTIONS_RAW.length);
+</script>
+</body>
+</html>
